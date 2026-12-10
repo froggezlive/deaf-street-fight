@@ -1,36 +1,289 @@
 <!DOCTYPE html>
+
 <html>
+
 <head>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deaf Street Fight</title>
+
+<title>Deaf Street Fighter</title>
+
 <style>
-body{margin:0;background:#10101b;color:white;font-family:Arial;text-align:center}h1{color:orange;font-size:25px}canvas{width:100%;max-width:900px}button{background:#303040;color:white;padding:16px 12px;border:1px solid #888;border-radius:10px;font-weight:bold;margin:3px;touch-action:none}button:active{background:orange}
+
+body{background:#101018;color:white;text-align:center;font-family:Arial;margin:0}
+
+h2{color:orangered}
+
+canvas{width:100%;max-width:900px}
+
+button,select{padding:14px;margin:4px;background:#333;color:white;border:1px solid gray;border-radius:8px;font-weight:bold;touch-action:none}
+
 </style>
+
 </head>
+
 <body>
-<h1>DEAF STREET FIGHT</h1>
-<canvas id="arena" width="800" height="420"></canvas>
+
+<h2>DEAF STREET FIGHTER</h2>
+
+<select id="choose"></select>
+
+<button onclick="start()">FIGHT</button>
+
+<p id="status">READY!</p>
+
+<canvas id="game" width="800" height="400"></canvas>
+
 <div>
-<button id="left">◀</button>
-<button id="right">▶</button>
+
+<button onclick="move(-30)">LEFT</button>
+
+<button onclick="move(30)">RIGHT</button>
+
 <button onclick="jump()">JUMP</button>
-<button onclick="attack(8,110)">PUNCH</button>
-<button onclick="attack(14,150)">KICK</button>
-<button onclick="special()">POWER</button>
+
 </div>
-<button onclick="reset()">NEW FIGHT</button>
+
+<div>
+
+<button onclick="attack(1)">PUNCH</button>
+
+<button onclick="attack(2)">KICK</button>
+
+<button onclick="block()">BLOCK</button>
+
+<button onclick="attack(3)">SPECIAL</button>
+
+</div>
+
+<p>NO HEARING. NO LIMITS.</p>
+
 <script>
-const g=document.getElementById('arena').getContext('2d');
-let p,e,move,over,flash,power;
-function reset(){p={x:180,y:340,hp:100,v:0,a:0};e={x:620,y:340,hp:100,a:0};move=0;over=false;flash=0;power=100}
-reset();
-function jump(){if(!over&&p.y===340)p.v=-14}
-function attack(d,r){if(over||p.a)return;p.a=20;if(Math.abs(p.x-e.x)<r&&p.y>265){e.hp=Math.max(0,e.hp-d);flash=15}}
-function special(){if(power>=40&&!p.a&&!over){power-=40;attack(25,240)}}
-['left','right'].forEach((id,i)=>{let b=document.getElementById(id);b.onpointerdown=x=>{b.setPointerCapture(x.pointerId);move=i?1:-1};b.onpointerup=b.onpointercancel=()=>move=0});
-function fighter(f,color,dir){g.save();g.translate(f.x,f.y);g.scale(dir,1);g.lineWidth=20;g.strokeStyle='#222';g.beginPath();g.moveTo(-12,-50);g.lineTo(-25,0);g.moveTo(12,-50);g.lineTo(25,0);g.stroke();g.fillStyle=color;g.fillRect(-25,-110,50,65);g.fillStyle='#d5a078';g.beginPath();g.arc(0,-135,23,0,Math.PI*2);g.fill();g.fillStyle='#222';g.fillRect(-22,-155,44,12);g.strokeStyle='#d5a078';g.lineWidth=15;g.beginPath();g.moveTo(15,-98);g.lineTo(f.a?85:40,-105);g.moveTo(-15,-98);g.lineTo(20,-75);g.stroke();g.restore()}
-function loop(){if(!over){p.x=Math.max(40,Math.min(760,p.x+move*5));p.y=Math.min(340,p.y+p.v);p.v=p.y===340?0:p.v+.7;let d=p.x-e.x;if(Math.abs(d)>85)e.x+=Math.sign(d)*2;else if(!e.a&&p.y>265&&Math.random()<.035){p.hp=Math.max(0,p.hp-6);e.a=30;flash=10}p.a=Math.max(0,p.a-1);e.a=Math.max(0,e.a-1);power=Math.min(100,power+.15);over=p.hp<=0||e.hp<=0}g.fillStyle='#16162c';g.fillRect(0,0,800,420);for(let i=0;i<10;i++){let h=100+i*47%120;g.fillStyle='#33334c';g.fillRect(i*85,340-h,74,h);g.fillStyle='#d5ad55';for(let j=0;j<3;j++)g.fillRect(i*85+10+j*20,355-h,9,15)}g.fillStyle='#45454b';g.fillRect(0,340,800,80);g.fillStyle='#852323';g.fillRect(25,30,320,24);g.fillRect(455,30,320,24);g.fillStyle='#39dc54';g.fillRect(25,30,p.hp*3.2,24);g.fillRect(775-e.hp*3.2,30,e.hp*3.2,24);g.fillStyle='cyan';g.fillRect(25,65,power*3.2,8);g.fillStyle='white';g.font='bold 20px Arial';g.fillText('XANDER',25,23);g.fillText('RIVAL',700,23);fighter(p,'#167cff',p.x<e.x?1:-1);fighter(e,'#ed3333',e.x>p.x?-1:1);if(flash>0){g.fillStyle='yellow';g.font='bold 36px Arial';g.fillText('HIT!',355,180);flash--}if(over){g.fillStyle='#000b';g.fillRect(0,0,800,420);g.fillStyle='gold';g.font='bold 55px Arial';g.textAlign='center';g.fillText(p.hp>0?'YOU WIN!':'GAME OVER',400,210);g.textAlign='left'}requestAnimationFrame(loop)}
+
+const c=document.getElementById("game");
+
+const g=c.getContext("2d");
+
+const names=["XanderCobra","Chris the Kang","Mad Max","Tomcat","Dark Adam"];
+
+const colors=["#222222","#a87744","#555555","#225599","#eeeeee"];
+
+const menu=document.getElementById("choose");
+
+names.forEach((n,i)=>menu.add(new Option(n,i)));
+
+let p,e,playing=false,guard=0;
+
+function make(i,x){
+
+return {i,x,hp:100,y:0,v:0,pose:0};
+
+}
+
+function start(){
+
+let i=Number(menu.value);
+
+p=make(i,180);
+
+e=make((i+1)%5,620);
+
+playing=true;
+
+document.getElementById("status").textContent="FIGHT!";
+
+}
+
+function move(n){
+
+if(playing)p.x=Math.max(60,Math.min(740,p.x+n));
+
+}
+
+function jump(){
+
+if(playing&&p.y===0)p.v=14;
+
+}
+
+function block(){
+
+guard=30;
+
+}
+
+function attack(n){
+
+if(!playing||p.pose)return;
+
+p.pose=20;
+
+if(Math.abs(p.x-e.x)<160){
+
+e.hp=Math.max(0,e.hp-[0,8,14,25][n]);
+
+document.getElementById("status").textContent=n===3?"SPECIAL HIT!":"HIT!";
+
+}
+
+}
+
+function line(x,y,a,b,w,col){
+
+g.strokeStyle=col;
+
+g.lineWidth=w;
+
+g.lineCap="round";
+
+g.beginPath();
+
+g.moveTo(x,y);
+
+g.lineTo(a,b);
+
+g.stroke();
+
+}
+
+function oval(x,y,a,b,col){
+
+g.fillStyle=col;
+
+g.beginPath();
+
+g.ellipse(x,y,a,b,0,0,Math.PI*2);
+
+g.fill();
+
+}
+
+function fighter(f,other){
+
+let s=[1,1.4,1.2,1,.9][f.i];
+
+oval(f.x,340,35*s,8,"#111");
+
+g.save();
+
+g.translate(f.x,340-f.y);
+
+g.scale(s*(f.x<other.x?1:-1),s);
+
+line(-13,-65,-25,-5,22,"#222");
+
+line(13,-65,25,-5,22,"#333");
+
+oval(0,-105,30,40,colors[f.i]);
+
+line(-25,-125,-40,-90,19,"#b68055");
+
+line(25,-125,f.pose?80:40,-105,19,"#b68055");
+
+oval(0,-162,21,25,"#b68055");
+
+oval(0,-180,20,8,"#222");
+
+g.restore();
+
+}
+
+let frame=0;
+
+function loop(){
+
+frame++;
+
+if(playing){
+
+if(Math.abs(p.x-e.x)>100)e.x+=Math.sign(p.x-e.x)*1.8;
+
+if(frame%65===0&&Math.abs(p.x-e.x)<130){
+
+e.pose=15;
+
+p.hp=Math.max(0,p.hp-(guard?1:7));
+
+}
+
+p.y=Math.max(0,p.y+p.v);
+
+p.v=p.y?p.v-.7:0;
+
+if(guard>0)guard--;
+
+if(p.pose>0)p.pose--;
+
+if(e.pose>0)e.pose--;
+
+if(p.hp<=0||e.hp<=0){
+
+playing=false;
+
+document.getElementById("status").textContent=p.hp>e.hp?"YOU WIN!":"CPU WINS!";
+
+}
+
+}
+
+g.fillStyle="#15152e";
+
+g.fillRect(0,0,800,400);
+
+for(let i=0;i<16;i++){
+
+let h=70+(i*37)%130;
+
+g.fillStyle="#292940";
+
+g.fillRect(i*52,280-h,45,h);
+
+g.fillStyle="#29bfff";
+
+g.fillRect(i*52+10,290-h,8,12);
+
+}
+
+g.fillStyle="#444455";
+
+g.fillRect(0,280,800,120);
+
+fighter(p,e);
+
+fighter(e,p);
+
+g.fillStyle="red";
+
+g.fillRect(20,20,300,18);
+
+g.fillRect(480,20,300,18);
+
+g.fillStyle="gold";
+
+g.fillRect(20,20,p.hp*3,18);
+
+g.fillRect(480,20,e.hp*3,18);
+
+g.fillStyle="white";
+
+g.font="18px Arial";
+
+g.fillText(names[p.i],20,60);
+
+g.fillText(names[e.i],480,60);
+
+requestAnimationFrame(loop);
+
+}
+
+p=make(0,180);
+
+e=make(1,620);
+
 loop();
+
 </script>
+
 </body>
+
 </html>
